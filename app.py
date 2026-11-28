@@ -674,6 +674,8 @@ async def callback_open_folder(callback: types.CallbackQuery):
         elif kind == 'zip':
             row.append(InlineKeyboardButton(text=f"📦 Extract {name[:16]}", callback_data=f"extract_zip:{token}"))
         row.append(InlineKeyboardButton(text="ℹ️ Info", callback_data=f"file_info:{token}"))
+        star = "⭐" if file_ref in user_favorites.get(user_id, []) else "☆"
+        row.append(InlineKeyboardButton(text=star, callback_data=f"toggle_fav:{token}"))
         row.append(InlineKeyboardButton(text="🗑️ Delete", callback_data=f"delete_file:{token}"))
         buttons.append(row)
     buttons.extend([
@@ -1055,6 +1057,8 @@ async def callback_file_info(callback: types.CallbackQuery):
         elif file_path.suffix.lower() == '.zip':
             rows.append([InlineKeyboardButton(text="📦 Extract ZIP", callback_data=f"extract_zip:{token}")])
         rows.append([InlineKeyboardButton(text="🗑️ Delete", callback_data=f"delete_file:{token}")])
+        favorite_label = "⭐ Remove favorite" if file_ref in user_favorites.get(user_id, []) else "☆ Add favorite"
+        rows.append([InlineKeyboardButton(text=favorite_label, callback_data=f"toggle_fav:{token}")])
         rows.append([InlineKeyboardButton(text="📁 My Folders", callback_data="check_files")])
         await callback.message.edit_text(text, reply_markup=InlineKeyboardMarkup(inline_keyboard=rows), parse_mode="HTML")
         await callback.answer()
@@ -1134,6 +1138,7 @@ async def handle_folder_name(message: types.Message):
             rows.append([InlineKeyboardButton(text='📦 Extract ZIP', callback_data=f'extract_zip:{file_token}')])
         rows.extend([
             [InlineKeyboardButton(text='ℹ️ File info', callback_data=f'file_info:{file_token}')],
+            [InlineKeyboardButton(text='☆ Add favorite', callback_data=f'toggle_fav:{file_token}')],
             [InlineKeyboardButton(text=f'📂 Open {folder_name}', callback_data=f'open_folder:{folder_callback_id(user_id, folder_name)}')],
             [InlineKeyboardButton(text='📁 My folders', callback_data='check_files')]
         ])
